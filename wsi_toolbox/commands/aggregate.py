@@ -1,9 +1,11 @@
 """Slide-level aggregation command.
 
 Loads tile features+coordinates from a tile-preset group and runs a slide-level
-aggregator (TITAN, PRISM) to produce one vector per WSI. Writes the result to:
+aggregator (TITAN, PRISM, FEATHER) to produce one vector per WSI. Writes the result to:
 
     {tile_model}/aggregates/{slide_preset}/feature
+
+The Hugging Face commit of the slide model, when known, is the ``model_revision`` attr of that group.
 """
 
 import logging
@@ -15,7 +17,7 @@ import torch
 from pydantic import BaseModel
 
 from ..common import resolve_devices
-from ..presets.slide import SLIDE_PRESET_NAMES, aggregate_slide, create_slide_preset_model
+from ..presets.slide import SLIDE_PRESET_NAMES, aggregate_slide, check_tile_source, create_slide_preset_model
 from ..progress import UNSET, ProgressSink, Reporter, Unset
 from ..utils import safe_del
 from ._base import make_reporter
@@ -44,7 +46,7 @@ class AggregateCommand:
     ):
         """
         Args:
-            slide_preset: Slide aggregator preset ("titan", "prism")
+            slide_preset: Slide aggregator preset ("titan", "prism", "feather-conch15", "feather-uni", "feather-uni2")
             tile_model: HDF5 storage key for the tile features to aggregate.
                 Resolve compatibility/availability at the call site (see
                 ``wsi_toolbox.presets.slide.resolve_tile_model``).
@@ -99,6 +101,7 @@ class AggregateCommand:
                     skipped=True,
                 )
 
+            check_tile_source(tile_grp, self.slide_preset)
             features = tile_grp["features"][:]
             coords = tile_grp["coordinates"][:]
             patch_size_lv0 = int(tile_grp.attrs["patch_size"])
@@ -125,6 +128,7 @@ class AggregateCommand:
         slide_emb_np = slide_emb.squeeze(0).cpu().numpy().astype(np.float32)
 
         # 4. Cleanup
+        revision = getattr(getattr(model, "config", None), "_commit_hash", None)
         del model
         if device.startswith("cuda"):
             torch.cuda.empty_cache()
@@ -135,6 +139,10 @@ class AggregateCommand:
             if self.overwrite:
                 safe_del(f, target_path)
             f.create_dataset(target_path, data=slide_emb_np)
+            attrs = f[target_path].parent.attrs
+            attrs.pop("model_revision", None)
+            if revision:
+                attrs["model_revision"] = revision
 
         logger.info(f"Wrote {target_path} (D={slide_emb_np.shape[-1]})")
 
