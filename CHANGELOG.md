@@ -9,6 +9,11 @@
   encoder are refused.
 - `AggregateCommand` saves the Hugging Face commit of the slide model as the `model_revision` attr of
   `{tile_model}/aggregates/{slide_preset}`, when the model reports it (TITAN, FEATHER).
+- `AggregateCommand(with_attention=True)` / `wt aggregate --with-attention [--attention-layer N]`: saves the attention
+  over the patches (TITAN: CLS self-attention and the contrastive pooler; FEATHER: the ABMIL head) next to the
+  embedding, from the same forward pass.
+- `PreviewAttentionCommand` / `wt preview-attention`: heatmaps of the saved attention over the slide thumbnail, one
+  image per head and overview sheets. Loads no model.
 
 ## 0.8.1 (2026-11-19)
 
