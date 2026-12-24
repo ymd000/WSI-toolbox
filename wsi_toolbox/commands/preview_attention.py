@@ -247,7 +247,7 @@ class PreviewAttentionCommand:
                 pool_label="Pool" if slide_preset == "titan" else "FEATHER",
             )
             try:
-                figure.savefig(path, dpi=150)
+                figure.savefig(path, dpi=150, bbox_inches="tight")
             finally:
                 plt.close(figure)
         thumbnail.save(output / "thumbnail.png")
