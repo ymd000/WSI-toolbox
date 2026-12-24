@@ -6,8 +6,10 @@ patches that are only applied when this module is imported.
 """
 
 import logging
+from pathlib import Path
 
 import torch
+from huggingface_hub import try_to_load_from_cache
 from transformers import AutoModel, modeling_utils
 
 logger = logging.getLogger(__name__)
@@ -51,7 +53,13 @@ def _apply_compat_patches() -> None:
 def create_titan_model():
     """Load TITAN from the HuggingFace hub. Returns the bare model (no device move, no eval)."""
     _apply_compat_patches()
-    return AutoModel.from_pretrained(_HUB_ID, trust_remote_code=True, low_cpu_mem_usage=False)
+    model = AutoModel.from_pretrained(_HUB_ID, trust_remote_code=True, low_cpu_mem_usage=False)
+    if getattr(model.config, "_commit_hash", None) is None:
+        # Recent transformers (seen with 5.27) leave it empty; the cached snapshot directory is named by the commit
+        config_path = try_to_load_from_cache(_HUB_ID, "config.json")
+        if isinstance(config_path, str):
+            model.config._commit_hash = Path(config_path).parent.name
+    return model
 
 
 def aggregate(
