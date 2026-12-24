@@ -7,8 +7,6 @@ aggregator (TITAN, PRISM, FEATHER) to produce one vector per WSI. Writes the res
 
 With ``with_attention=True`` the raw attention and the coordinates it belongs to are saved in the sibling ``attention``
 group, from the same forward pass. Nothing is rendered here (see ``PreviewAttentionCommand``).
-
-The Hugging Face commit of the slide model, when known, is the ``model_revision`` attr of that group.
 """
 
 import logging
@@ -193,7 +191,6 @@ class AggregateCommand:
         slide_emb_np = slide_emb.squeeze(0).cpu().numpy().astype(np.float32)
 
         # 4. Cleanup
-        revision = getattr(getattr(model, "config", None), "_commit_hash", None)
         del model
         if device.startswith("cuda"):
             torch.cuda.empty_cache()
@@ -205,17 +202,12 @@ class AggregateCommand:
             safe_del(f, target_path)
             safe_del(f, attention_path)
             f.create_dataset(target_path, data=slide_emb_np)
-            attrs = f[target_path].parent.attrs
-            attrs.pop("model_revision", None)
-            if revision:
-                attrs["model_revision"] = revision
             if self.with_attention:
                 saved = f.create_group(attention_path)
                 for key, values in {**scores, "coordinates": coords}.items():
                     saved.create_dataset(key, data=values)
                 saved.attrs.update(
                     patch_size=patch_size_lv0,
-                    model_revision=revision or "",
                     **geometry,
                 )
                 if self.slide_preset == "titan":

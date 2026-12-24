@@ -1,7 +1,6 @@
 """Attention extraction against independently computed full attention matrices."""
 
 import unittest
-from types import SimpleNamespace
 
 import torch
 from torch import nn
@@ -49,7 +48,6 @@ class ReferenceTitan(nn.Module):
         )
         self.vision_encoder.attn_pool_type = "parallel"
         self.vision_encoder.attn_pool_contrastive = ReferencePool()
-        self.config = SimpleNamespace(_commit_hash="test-revision")
         self.fail_after_self = False
 
     def encode_slide_from_patch_features(self, features, coords, patch_size):

@@ -153,7 +153,6 @@ class PreviewAttentionCommand:
             scores = {key: saved[key][:] for key in saved}
             attrs = dict(saved.attrs)
             metadata = {
-                "revision": attrs.get("model_revision"),
                 "slide_preset": self.slide_preset,
                 "tile_model": tile_model,
                 "layer": int(attrs["layer"]) if "layer" in attrs else None,

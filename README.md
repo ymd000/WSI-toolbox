@@ -572,7 +572,7 @@ wt preview-attention -i sample.h5 --slide-preset feather-uni2 --cmap viridis --n
 - TITAN: 12 self-attention heads (CLS token to patches, in the layer chosen at `aggregate`) and 8 heads of the
   contrastive pooler: `self_head_XX.png`, `pool_head_XX.png`, `self_overview.png`, `pool_overview.png`.
 - FEATHER: its single ABMIL head: `pool_head_01.png`, `overview.png`.
-- `thumbnail.png` and `metadata.json` (preset, revision, layer, display settings) are written next to them.
+- `thumbnail.png` and `metadata.json` (preset, layer, display settings) are written next to them.
 
 The colors are scaled per head, by percentile rank unless `--normalization minmax`; they are not comparable between
 heads. These are aggregation weights, not an attribution to a class. The thumbnail comes from the WSI (`--wsi`, or the
@@ -775,7 +775,7 @@ Features are stored under `{model}/`. `model` (the storage key) defaults to the 
 ├── aggregates/                # slide-level aggregator outputs
 │   └── {slide_preset}/
 │       ├── feature            # [D_slide]
-│       └── attention/         # optional (--with-attention); attrs: patch_size, layer (TITAN), model_revision
+│       └── attention/         # optional (--with-attention); attrs: patch_size, layer (TITAN)
 │           ├── coordinates         # [N, 2] the patches the scores belong to
 │           ├── self_attention      # [12, N] TITAN; the CLS token's own weight is in self_cls_attention [12]
 │           ├── pool_attention      # [8, N] TITAN (pool_cls_attention [8]), [1, N] FEATHER (sums to 1)
