@@ -100,7 +100,6 @@ class FeatherLoadingTests(unittest.TestCase):
                             model = create_slide_preset_model({preset!r}).eval()
                         result = model.encode_slide_from_patch_features(torch.full((1, 4, {spec.feature_dim}), 2.0))
                         torch.testing.assert_close(result, torch.full((1, 512), 2.0))
-                        assert model.config._commit_hash == {revision!r}
                         print('checkpoint and relative imports loaded')
                     """)
                     env = dict(os.environ, HF_HUB_OFFLINE="1", HF_MODULES_CACHE=str(root / "modules"))

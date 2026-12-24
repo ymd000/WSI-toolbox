@@ -7,8 +7,6 @@
 - Slide presets `feather-conch15` / `feather-uni` / `feather-uni2`: MIL-Lab's pretrained FEATHER-24K ABMIL aggregators
   (512-dim embedding before the classification head) for `conch15` proj, `uni` and `uni2` features. Features of another
   encoder are refused.
-- `AggregateCommand` saves the Hugging Face commit of the slide model as the `model_revision` attr of
-  `{tile_model}/aggregates/{slide_preset}`, when the model reports it (TITAN, FEATHER).
 
 ## 0.8.1 (2026-11-19)
 

@@ -264,8 +264,7 @@ cmd(hdf5_path: str, *, on_progress=UNSET, should_cancel=None) -> AggregateResult
 automatically (raises when 0 or more than one group is compatible). The model runs in float32 on one device; the
 command calls `aggregate_slide(slide_preset, model, features, coords, patch_size_lv0)` (see Presets).
 
-The Hugging Face commit of the slide model, when the model reports it (TITAN, FEATHER), is the `model_revision` attr of
-`{tile_model}/aggregates/{slide_preset}`. A FEATHER preset raises `ValueError` for features of another tile encoder.
+A FEATHER preset raises `ValueError` for features of another tile encoder.
 
 ### ClusteringCommand
 

@@ -94,8 +94,6 @@ def create_feather_model(preset: str):
     ]
     if any(problems.values()):
         raise RuntimeError(f"Incomplete FEATHER checkpoint for '{spec.hub_id}': {problems}")
-    # Loading a local directory does not populate the Hub commit automatically.
-    model.config._commit_hash = snapshot.name
     return FeatherSlideEncoder(model, spec.feature_dim)
 
 

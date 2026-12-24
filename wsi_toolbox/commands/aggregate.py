@@ -4,8 +4,6 @@ Loads tile features+coordinates from a tile-preset group and runs a slide-level
 aggregator (TITAN, PRISM, FEATHER) to produce one vector per WSI. Writes the result to:
 
     {tile_model}/aggregates/{slide_preset}/feature
-
-The Hugging Face commit of the slide model, when known, is the ``model_revision`` attr of that group.
 """
 
 import logging
@@ -128,7 +126,6 @@ class AggregateCommand:
         slide_emb_np = slide_emb.squeeze(0).cpu().numpy().astype(np.float32)
 
         # 4. Cleanup
-        revision = getattr(getattr(model, "config", None), "_commit_hash", None)
         del model
         if device.startswith("cuda"):
             torch.cuda.empty_cache()
@@ -139,10 +136,6 @@ class AggregateCommand:
             if self.overwrite:
                 safe_del(f, target_path)
             f.create_dataset(target_path, data=slide_emb_np)
-            attrs = f[target_path].parent.attrs
-            attrs.pop("model_revision", None)
-            if revision:
-                attrs["model_revision"] = revision
 
         logger.info(f"Wrote {target_path} (D={slide_emb_np.shape[-1]})")
 

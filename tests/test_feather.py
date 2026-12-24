@@ -24,7 +24,7 @@ from wsi_toolbox.presets.slide.feather import FEATHER_PRESETS, FeatherSlideEncod
 class ReferenceMIL(nn.Module):
     def __init__(self, in_dim):
         super().__init__()
-        self.config = SimpleNamespace(in_dim=in_dim, embed_dim=512, _commit_hash="reference-revision")
+        self.config = SimpleNamespace(in_dim=in_dim, embed_dim=512)
         self.patch_embed = nn.Sequential(nn.Linear(in_dim, 512), nn.ReLU())
         self.attention = nn.Sequential(nn.Linear(512, 32), nn.Tanh(), nn.Linear(32, 1))
 
@@ -68,7 +68,6 @@ class FeatherTests(unittest.TestCase):
                     local_files_only=True,
                     output_loading_info=True,
                 )
-                self.assertEqual(model.config._commit_hash, "fixed_revision")
                 features = torch.randn(1, 7, spec.feature_dim)
                 expected, _ = backbone.forward_features(features)
                 result = model.encode_slide_from_patch_features(features)
@@ -120,7 +119,7 @@ class FeatherTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "slide features"):
                 model.encode_slide_from_patch_features(torch.randn(3, 768))
 
-    def test_aggregation_writes_the_embedding_and_the_model_revision(self):
+    def test_aggregation_writes_the_embedding(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "slide.h5"
             for name, spec in FEATHER_PRESETS.items():
@@ -143,7 +142,6 @@ class FeatherTests(unittest.TestCase):
                     self.assertEqual(result.n_patches, 9)
                     with h5py.File(path, "r") as f:
                         np.testing.assert_allclose(f[result.target_path][:], expected.detach().numpy()[0], atol=1e-6)
-                        self.assertEqual(f[result.target_path].parent.attrs["model_revision"], "reference-revision")
                     with patch("wsi_toolbox.commands.aggregate.create_slide_preset_model") as load:
                         self.assertTrue(command(str(path)).skipped)
                         load.assert_not_called()
